@@ -17,6 +17,7 @@
         <a href="#activity">활동 내용</a>
         <a href="#info">크루 안내</a>
         <a href="#join">참가 신청</a>
+        <a href="#record">기록 공유</a>
       </nav>
     </header>
 
@@ -234,6 +235,189 @@
             </div>
           </div>
         </form>
+      </section>
+
+      <section id="record">
+        <h2>러닝 기록 공유</h2>
+        <p>
+          오늘 달린 기록과 짧은 후기를 남겨주세요. 공유한 기록은 아래 크루 기록
+          게시판에 올라가요.
+        </p>
+        <p class="required-guide"><span class="required-mark">*</span> 표시는 꼭 입력해야 하는 항목이에요.</p>
+
+        <form id="record-form" class="record-form" novalidate>
+          <div id="record-summary" class="record-summary" tabindex="-1"></div>
+
+          <div class="field">
+            <label for="record-nickname">닉네임 <span class="required-mark">*</span></label>
+            <p id="record-nickname-help" class="help">크루에서 부르는 이름을 2~10자로 입력해주세요.</p>
+            <input
+              type="text"
+              id="record-nickname"
+              name="nickname"
+              maxlength="10"
+              placeholder="예: 달리는민지"
+              aria-describedby="record-nickname-help record-nickname-count record-nickname-status"
+            />
+            <p id="record-nickname-count" class="counter">0 / 10자 · 2자 이상 입력해야 해요</p>
+            <p id="record-nickname-status" class="field-status"></p>
+          </div>
+
+          <div class="field">
+            <label for="record-run">참가한 러닝 <span class="required-mark">*</span></label>
+            <p id="record-run-help" class="help">크루 정기 러닝이 아니면 개인 러닝을 골라주세요.</p>
+            <select
+              id="record-run"
+              name="run"
+              aria-describedby="record-run-help record-run-status"
+            >
+              <option value="">러닝 선택</option>
+              <option value="화요일 저녁 5km">화요일 저녁 5km</option>
+              <option value="목요일 저녁 인터벌">목요일 저녁 인터벌</option>
+              <option value="토요일 아침 10km">토요일 아침 10km</option>
+              <option value="개인 러닝">개인 러닝</option>
+            </select>
+            <p id="record-run-status" class="field-status"></p>
+          </div>
+
+          <div class="field">
+            <label for="record-date">달린 날짜 <span class="required-mark">*</span></label>
+            <p id="record-date-help" class="help">오늘이나 지난 날짜만 고를 수 있어요.</p>
+            <input
+              type="date"
+              id="record-date"
+              name="date"
+              aria-describedby="record-date-help record-date-status"
+            />
+            <p id="record-date-status" class="field-status"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="record-distance">달린 거리 (km) <span class="required-mark">*</span></label>
+              <p id="record-distance-help" class="help">0.1km ~ 42.195km 사이 숫자</p>
+              <input
+                type="number"
+                id="record-distance"
+                name="distance"
+                min="0.1"
+                max="42.195"
+                step="0.1"
+                placeholder="예: 5"
+                aria-describedby="record-distance-help record-distance-status"
+              />
+              <p id="record-distance-status" class="field-status"></p>
+            </div>
+            <div class="field">
+              <label for="record-time">걸린 시간 (분) <span class="required-mark">*</span></label>
+              <p id="record-time-help" class="help">1분 ~ 600분 사이 숫자</p>
+              <input
+                type="number"
+                id="record-time"
+                name="time"
+                min="1"
+                max="600"
+                placeholder="예: 30"
+                aria-describedby="record-time-help record-time-status"
+              />
+              <p id="record-time-status" class="field-status"></p>
+            </div>
+          </div>
+          <p id="record-pace" class="counter">거리와 시간을 입력하면 페이스를 계산해 보여드려요.</p>
+
+          <fieldset class="field">
+            <legend>완주 여부 <span class="required-mark">*</span></legend>
+            <p id="record-finish-help" class="help">중간에 멈췄다면 이유를 함께 알려주세요.</p>
+            <label class="radio">
+              <input type="radio" name="finish" value="완주" aria-describedby="record-finish-help record-finish-status" />
+              계획한 거리를 다 달렸어요
+            </label>
+            <label class="radio">
+              <input type="radio" name="finish" value="중간에 멈춤" aria-describedby="record-finish-help record-finish-status" />
+              중간에 멈췄어요
+            </label>
+            <p id="record-finish-status" class="field-status"></p>
+
+            <div id="record-stop-area" class="extra-area" hidden>
+              <label for="record-stop-reason">멈춘 이유 <span class="required-mark">*</span></label>
+              <p id="record-stop-reason-help" class="help">다음 러닝 때 페이스를 맞추는 데 참고할게요.</p>
+              <select
+                id="record-stop-reason"
+                name="stopReason"
+                disabled
+                aria-describedby="record-stop-reason-help record-stop-reason-status"
+              >
+                <option value="">이유 선택</option>
+                <option value="숨이 차서">숨이 차서</option>
+                <option value="다리가 아파서">다리가 아파서</option>
+                <option value="날씨 때문에">날씨 때문에</option>
+                <option value="시간이 부족해서">시간이 부족해서</option>
+              </select>
+              <p id="record-stop-reason-status" class="field-status"></p>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="record-review">한 줄 후기 <span class="required-mark">*</span></label>
+            <p id="record-review-help" class="help">오늘 달린 느낌을 10~150자로 적어주세요.</p>
+            <textarea
+              id="record-review"
+              name="review"
+              rows="3"
+              maxlength="150"
+              placeholder="예: 비가 그친 뒤라 공기가 시원해서 끝까지 달릴 수 있었어요."
+              aria-describedby="record-review-help record-review-count record-review-status"
+            ></textarea>
+            <p id="record-review-count" class="counter">0 / 150자 · 10자 이상 입력해야 해요</p>
+            <p id="record-review-status" class="field-status"></p>
+          </div>
+
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" id="record-cheer-check" name="cheerCheck" aria-controls="record-cheer-area" />
+              함께 달린 크루원에게 응원 메시지 남기기 (선택)
+            </label>
+
+            <div id="record-cheer-area" class="extra-area" hidden>
+              <label for="record-cheer-name">응원할 크루원 <span class="required-mark">*</span></label>
+              <p id="record-cheer-name-help" class="help">크루원의 닉네임을 2~10자로 입력해주세요.</p>
+              <input
+                type="text"
+                id="record-cheer-name"
+                name="cheerName"
+                maxlength="10"
+                disabled
+                aria-describedby="record-cheer-name-help record-cheer-name-status"
+              />
+              <p id="record-cheer-name-status" class="field-status"></p>
+
+              <label for="record-cheer-message">응원 메시지 <span class="required-mark">*</span></label>
+              <p id="record-cheer-message-help" class="help">5~50자로 짧게 남겨주세요.</p>
+              <input
+                type="text"
+                id="record-cheer-message"
+                name="cheerMessage"
+                maxlength="50"
+                disabled
+                placeholder="예: 끝까지 같이 달려줘서 고마워요!"
+                aria-describedby="record-cheer-message-help record-cheer-message-count record-cheer-message-status"
+              />
+              <p id="record-cheer-message-count" class="counter">0 / 50자 · 5자 이상 입력해야 해요</p>
+              <p id="record-cheer-message-status" class="field-status"></p>
+            </div>
+          </div>
+
+          <p id="record-result" class="record-result" aria-live="polite"></p>
+
+          <div class="step-buttons">
+            <button type="button" class="btn-sub" id="record-reset-btn">다시 작성</button>
+            <button type="submit" id="record-submit-btn">기록 공유하기</button>
+          </div>
+        </form>
+
+        <h3 class="board-title">크루 기록 게시판</h3>
+        <p id="record-empty" class="help">아직 공유된 기록이 없어요. 첫 기록을 남겨주세요!</p>
+        <ul id="record-list" class="record-list"></ul>
       </section>
     </main>
 

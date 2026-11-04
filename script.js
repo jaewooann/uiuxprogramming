@@ -334,3 +334,656 @@ document.querySelector('#pace-cancel-btn').addEventListener('click', cancelPaceC
 paceApplyButton.addEventListener('click', applyPace);
 distanceInput.addEventListener('input', handlePaceInput);
 timeInput.addEventListener('input', handlePaceInput);
+
+// Record form (week 9)
+const recordForm = document.querySelector('#record-form');
+const recordSubmitButton = document.querySelector('#record-submit-btn');
+const recordResetButton = document.querySelector('#record-reset-btn');
+const recordSummary = document.querySelector('#record-summary');
+const recordResult = document.querySelector('#record-result');
+const recordList = document.querySelector('#record-list');
+const recordEmpty = document.querySelector('#record-empty');
+
+const recordNickname = document.querySelector('#record-nickname');
+const recordRun = document.querySelector('#record-run');
+const recordDate = document.querySelector('#record-date');
+const recordDistance = document.querySelector('#record-distance');
+const recordTime = document.querySelector('#record-time');
+const finishRadios = document.querySelectorAll('input[name="finish"]');
+const recordStopArea = document.querySelector('#record-stop-area');
+const recordStopReason = document.querySelector('#record-stop-reason');
+const recordReview = document.querySelector('#record-review');
+const cheerCheck = document.querySelector('#record-cheer-check');
+const recordCheerArea = document.querySelector('#record-cheer-area');
+const recordCheerName = document.querySelector('#record-cheer-name');
+const recordCheerMessage = document.querySelector('#record-cheer-message');
+
+const recordPace = document.querySelector('#record-pace');
+const nicknameCount = document.querySelector('#record-nickname-count');
+const reviewCount = document.querySelector('#record-review-count');
+const cheerMessageCount = document.querySelector('#record-cheer-message-count');
+
+const RECORD_STORAGE_KEY = 'dongnerunRecords';
+const PACE_DEFAULT_TEXT = '거리와 시간을 입력하면 페이스를 계산해 보여드려요.';
+
+let touchedFields = {};
+let isRecordSubmitting = false;
+let hasTriedSubmit = false;
+
+function getToday() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return today.getFullYear() + '-' + month + '-' + day;
+}
+
+function getFinish() {
+  for (let i = 0; i < finishRadios.length; i++) {
+    if (finishRadios[i].checked) {
+      return finishRadios[i].value;
+    }
+  }
+  return '';
+}
+
+// Each check returns an error message, or '' when the value is valid
+function checkNickname() {
+  const length = recordNickname.value.trim().length;
+  if (length === 0) {
+    return '닉네임을 입력해주세요.';
+  }
+  if (length < 2) {
+    return '닉네임은 2자 이상이어야 해요. 지금 ' + length + '자예요.';
+  }
+  return '';
+}
+
+function checkRun() {
+  if (recordRun.value === '') {
+    return '참가한 러닝을 목록에서 골라주세요.';
+  }
+  return '';
+}
+
+function checkDate() {
+  if (recordDate.value === '') {
+    return '달린 날짜를 골라주세요.';
+  }
+  if (recordDate.value > getToday()) {
+    return '미래 날짜는 고를 수 없어요. 오늘이나 지난 날짜로 바꿔주세요.';
+  }
+  return '';
+}
+
+function checkDistance() {
+  if (recordDistance.value === '') {
+    return '달린 거리를 숫자로 입력해주세요.';
+  }
+  const distance = Number(recordDistance.value);
+  if (distance < 0.1 || distance > 42.195) {
+    return '거리는 0.1km ~ 42.195km 사이로 입력해주세요.';
+  }
+  return '';
+}
+
+function checkTime() {
+  if (recordTime.value === '') {
+    return '걸린 시간을 분 단위 숫자로 입력해주세요.';
+  }
+  const time = Number(recordTime.value);
+  if (time < 1 || time > 600) {
+    return '시간은 1분 ~ 600분 사이로 입력해주세요.';
+  }
+  if (checkDistance() === '' && time / Number(recordDistance.value) < 3) {
+    return '1km당 3분보다 빠른 기록은 올릴 수 없어요. 거리와 시간을 다시 확인해주세요.';
+  }
+  return '';
+}
+
+function checkFinish() {
+  if (getFinish() === '') {
+    return '완주 여부를 골라주세요.';
+  }
+  return '';
+}
+
+function checkStopReason() {
+  if (recordStopReason.value === '') {
+    return '멈춘 이유를 목록에서 골라주세요.';
+  }
+  return '';
+}
+
+function checkReview() {
+  const length = recordReview.value.trim().length;
+  if (length === 0) {
+    return '한 줄 후기를 입력해주세요.';
+  }
+  if (length < 10) {
+    return '후기는 10자 이상 적어주세요. ' + (10 - length) + '자 더 필요해요.';
+  }
+  return '';
+}
+
+function checkCheerName() {
+  const length = recordCheerName.value.trim().length;
+  if (length === 0) {
+    return '응원할 크루원의 닉네임을 입력해주세요.';
+  }
+  if (length < 2) {
+    return '크루원 닉네임은 2자 이상이어야 해요.';
+  }
+  return '';
+}
+
+function checkCheerMessage() {
+  const length = recordCheerMessage.value.trim().length;
+  if (length === 0) {
+    return '응원 메시지를 입력해주세요.';
+  }
+  if (length < 5) {
+    return '응원 메시지는 5자 이상 적어주세요. ' + (5 - length) + '자 더 필요해요.';
+  }
+  return '';
+}
+
+const recordFields = [
+  {
+    key: 'nickname',
+    label: '닉네임',
+    input: recordNickname,
+    check: checkNickname,
+    okText: '사용할 수 있는 닉네임이에요.',
+  },
+  {
+    key: 'run',
+    label: '참가한 러닝',
+    input: recordRun,
+    check: checkRun,
+    okText: '참가한 러닝을 골랐어요.',
+  },
+  {
+    key: 'date',
+    label: '달린 날짜',
+    input: recordDate,
+    check: checkDate,
+    okText: '날짜를 골랐어요.',
+  },
+  {
+    key: 'distance',
+    label: '달린 거리',
+    input: recordDistance,
+    check: checkDistance,
+    okText: '거리를 입력했어요.',
+  },
+  {
+    key: 'time',
+    label: '걸린 시간',
+    input: recordTime,
+    check: checkTime,
+    okText: '시간을 입력했어요.',
+  },
+  {
+    key: 'finish',
+    label: '완주 여부',
+    input: finishRadios[0],
+    group: finishRadios,
+    check: checkFinish,
+    okText: '완주 여부를 골랐어요.',
+  },
+  {
+    key: 'stop-reason',
+    label: '멈춘 이유',
+    input: recordStopReason,
+    area: recordStopArea,
+    check: checkStopReason,
+    okText: '멈춘 이유를 골랐어요.',
+  },
+  {
+    key: 'review',
+    label: '한 줄 후기',
+    input: recordReview,
+    check: checkReview,
+    okText: '후기를 충분히 적었어요.',
+  },
+  {
+    key: 'cheer-name',
+    label: '응원할 크루원',
+    input: recordCheerName,
+    area: recordCheerArea,
+    check: checkCheerName,
+    okText: '크루원 닉네임을 입력했어요.',
+  },
+  {
+    key: 'cheer-message',
+    label: '응원 메시지',
+    input: recordCheerMessage,
+    area: recordCheerArea,
+    check: checkCheerMessage,
+    okText: '응원 메시지를 적었어요.',
+  },
+];
+
+for (let i = 0; i < recordFields.length; i++) {
+  recordFields[i].status = document.querySelector(
+    '#record-' + recordFields[i].key + '-status',
+  );
+}
+
+function isFieldActive(field) {
+  return !field.input.disabled;
+}
+
+function getFieldInputs(field) {
+  if (field.group) {
+    return field.group;
+  }
+  return [field.input];
+}
+
+function showFieldResult(field) {
+  const error = field.check();
+  const inputs = getFieldInputs(field);
+
+  if (error === '') {
+    field.status.textContent = '확인 완료: ' + field.okText;
+    field.status.className = 'field-status success';
+  } else {
+    field.status.textContent = '수정 필요: ' + error;
+    field.status.className = 'field-status error';
+  }
+
+  for (let i = 0; i < inputs.length; i++) {
+    inputs[i].setAttribute('aria-invalid', error === '' ? 'false' : 'true');
+    if (!field.group) {
+      inputs[i].classList.toggle('input-error', error !== '');
+      inputs[i].classList.toggle('input-ok', error === '');
+    }
+  }
+
+  return error === '';
+}
+
+function clearFieldResult(field) {
+  const inputs = getFieldInputs(field);
+
+  field.status.textContent = '';
+  field.status.className = 'field-status';
+  for (let i = 0; i < inputs.length; i++) {
+    inputs[i].removeAttribute('aria-invalid');
+    inputs[i].classList.remove('input-error', 'input-ok');
+  }
+}
+
+function getInvalidFields() {
+  const invalidFields = [];
+  for (let i = 0; i < recordFields.length; i++) {
+    const field = recordFields[i];
+    if (isFieldActive(field) && field.check() !== '') {
+      invalidFields.push(field);
+    }
+  }
+  return invalidFields;
+}
+
+// Live feedback while typing
+function updateCounter(input, counter, min, max) {
+  const length = input.value.trim().length;
+
+  if (length < min) {
+    counter.textContent =
+      length + ' / ' + max + '자 · ' + (min - length) + '자 더 입력해야 해요';
+    counter.className = 'counter';
+  } else {
+    counter.textContent = length + ' / ' + max + '자 · 조건 충족';
+    counter.className = 'counter ok';
+  }
+}
+
+function updatePacePreview() {
+  if (checkDistance() === '' && checkTime() === '') {
+    const pace = Number(recordTime.value) / Number(recordDistance.value);
+    recordPace.textContent = '예상 페이스: ' + formatPace(pace);
+    recordPace.className = 'counter ok';
+  } else {
+    recordPace.textContent = PACE_DEFAULT_TEXT;
+    recordPace.className = 'counter';
+  }
+}
+
+function updateLiveInfo() {
+  updateCounter(recordNickname, nicknameCount, 2, 10);
+  updateCounter(recordReview, reviewCount, 10, 150);
+  updateCounter(recordCheerMessage, cheerMessageCount, 5, 50);
+  updatePacePreview();
+}
+
+// Summary of fields that still need fixing (shown after a submit attempt)
+function renderSummary() {
+  const invalidFields = getInvalidFields();
+
+  // Redraw only when the content changes, so clicks on summary items are not lost
+  let summaryKey = '';
+  for (let i = 0; i < invalidFields.length; i++) {
+    summaryKey += invalidFields[i].key + ':' + invalidFields[i].check() + '|';
+  }
+  if (recordSummary.classList.contains('show') && recordSummary.dataset.key === summaryKey) {
+    return;
+  }
+  recordSummary.dataset.key = summaryKey;
+  recordSummary.textContent = '';
+
+  const title = document.createElement('p');
+  recordSummary.appendChild(title);
+
+  if (invalidFields.length === 0) {
+    title.textContent = '모든 항목을 고쳤어요. 기록 공유하기를 다시 눌러주세요.';
+    recordSummary.className = 'record-summary show fixed';
+    return;
+  }
+
+  title.textContent =
+    '수정이 필요한 항목이 ' + invalidFields.length + '개 있어요. 항목을 누르면 해당 칸으로 이동해요.';
+  recordSummary.className = 'record-summary show';
+
+  const list = document.createElement('ul');
+  for (let i = 0; i < invalidFields.length; i++) {
+    const field = invalidFields[i];
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = field.label + ': ' + field.check();
+    button.addEventListener('click', function () {
+      field.input.focus();
+    });
+    item.appendChild(button);
+    list.appendChild(item);
+  }
+  recordSummary.appendChild(list);
+}
+
+function hideSummary() {
+  hasTriedSubmit = false;
+  recordSummary.dataset.key = '';
+  recordSummary.textContent = '';
+  recordSummary.className = 'record-summary';
+}
+
+function refreshRecordFeedback() {
+  updateLiveInfo();
+
+  for (let i = 0; i < recordFields.length; i++) {
+    const field = recordFields[i];
+    if (isFieldActive(field) && touchedFields[field.key]) {
+      showFieldResult(field);
+    }
+  }
+
+  if (hasTriedSubmit) {
+    renderSummary();
+  }
+}
+
+function showRecordResult(text, type) {
+  recordResult.textContent = text;
+  recordResult.className = 'record-result ' + type;
+}
+
+function clearRecordResult() {
+  recordResult.textContent = '';
+  recordResult.className = 'record-result';
+}
+
+// Conditional areas: hidden controls are disabled, shown controls are enabled
+function setExtraArea(area, open) {
+  area.hidden = !open;
+
+  const controls = area.querySelectorAll('input, select, textarea');
+  for (let i = 0; i < controls.length; i++) {
+    controls[i].disabled = !open;
+  }
+
+  if (!open) {
+    for (let i = 0; i < recordFields.length; i++) {
+      if (recordFields[i].area === area) {
+        touchedFields[recordFields[i].key] = false;
+        clearFieldResult(recordFields[i]);
+      }
+    }
+  }
+}
+
+function handleFinishChange() {
+  setExtraArea(recordStopArea, getFinish() === '중간에 멈춤');
+  touchedFields.finish = true;
+  refreshRecordFeedback();
+}
+
+function handleCheerChange() {
+  setExtraArea(recordCheerArea, cheerCheck.checked);
+  cheerCheck.setAttribute('aria-expanded', String(cheerCheck.checked));
+  refreshRecordFeedback();
+}
+
+// Saved records (browser localStorage)
+function loadRecords() {
+  const saved = localStorage.getItem(RECORD_STORAGE_KEY);
+  if (saved === null) {
+    return [];
+  }
+  return JSON.parse(saved);
+}
+
+function makeRecord() {
+  const distance = Number(recordDistance.value);
+  const time = Number(recordTime.value);
+  const record = {
+    nickname: recordNickname.value.trim(),
+    run: recordRun.value,
+    date: recordDate.value,
+    distance: distance,
+    time: time,
+    pace: formatPace(time / distance),
+    finish: getFinish(),
+    stopReason: '',
+    review: recordReview.value.trim(),
+    cheerName: '',
+    cheerMessage: '',
+  };
+
+  if (!recordStopReason.disabled) {
+    record.stopReason = recordStopReason.value;
+  }
+  if (!recordCheerName.disabled) {
+    record.cheerName = recordCheerName.value.trim();
+    record.cheerMessage = recordCheerMessage.value.trim();
+  }
+
+  return record;
+}
+
+function isDuplicateRecord(records, record) {
+  for (let i = 0; i < records.length; i++) {
+    if (
+      records[i].nickname === record.nickname &&
+      records[i].date === record.date &&
+      records[i].run === record.run
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function addTextElement(parent, tagName, text, className) {
+  const element = document.createElement(tagName);
+  element.textContent = text;
+  if (className) {
+    element.className = className;
+  }
+  parent.appendChild(element);
+}
+
+function renderRecords() {
+  let records = [];
+  try {
+    records = loadRecords();
+  } catch (error) {
+    records = [];
+  }
+
+  recordList.textContent = '';
+  recordEmpty.hidden = records.length > 0;
+
+  for (let i = 0; i < records.length; i++) {
+    const record = records[i];
+    const item = document.createElement('li');
+    item.className = 'record-item';
+
+    let finishText = '완주';
+    if (record.finish === '중간에 멈춤') {
+      finishText = '중간에 멈춤 (' + record.stopReason + ')';
+    }
+
+    addTextElement(item, 'h4', record.nickname + ' · ' + record.run);
+    addTextElement(
+      item,
+      'p',
+      record.date + ' · ' + record.distance + 'km · ' + record.time + '분 · ' +
+        record.pace + ' · ' + finishText,
+      'record-meta',
+    );
+    addTextElement(item, 'p', record.review);
+    if (record.cheerName !== '') {
+      addTextElement(item, 'p', '응원 → ' + record.cheerName + ': ' + record.cheerMessage);
+    }
+
+    recordList.appendChild(item);
+  }
+}
+
+// Submit
+function setRecordSubmitting(submitting, buttonText) {
+  isRecordSubmitting = submitting;
+  recordSubmitButton.disabled = submitting;
+  recordResetButton.disabled = submitting;
+  recordSubmitButton.textContent = buttonText;
+}
+
+function failRecordSubmit(text) {
+  setRecordSubmitting(false, '다시 공유하기');
+  showRecordResult('공유 실패: ' + text, 'error');
+}
+
+function finishRecordSubmit(record) {
+  try {
+    const records = loadRecords();
+
+    if (isDuplicateRecord(records, record)) {
+      failRecordSubmit(
+        record.date + ' ' + record.run + '에 ' + record.nickname +
+          '님 기록이 이미 있어요. 달린 날짜나 참가한 러닝을 확인한 뒤 다시 공유하기를 눌러주세요.',
+      );
+      return;
+    }
+
+    records.unshift(record);
+    localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(records));
+  } catch (error) {
+    failRecordSubmit(
+      '브라우저에 기록을 저장하지 못했어요. 입력한 내용은 그대로 있으니 다시 공유하기를 눌러주세요.',
+    );
+    return;
+  }
+
+  resetRecordForm();
+  renderRecords();
+  showRecordResult(
+    '공유 완료: ' + record.nickname + '님의 기록이 아래 크루 기록 게시판에 올라갔어요.',
+    'success',
+  );
+}
+
+function handleRecordSubmit(event) {
+  event.preventDefault();
+
+  if (isRecordSubmitting) {
+    return;
+  }
+
+  clearRecordResult();
+
+  for (let i = 0; i < recordFields.length; i++) {
+    if (isFieldActive(recordFields[i])) {
+      touchedFields[recordFields[i].key] = true;
+    }
+  }
+  hasTriedSubmit = true;
+  refreshRecordFeedback();
+
+  const invalidFields = getInvalidFields();
+  if (invalidFields.length > 0) {
+    invalidFields[0].input.focus();
+    return;
+  }
+
+  hideSummary();
+  setRecordSubmitting(true, '공유하는 중...');
+  showRecordResult('기록을 공유하고 있어요. 잠시만 기다려주세요.', 'info');
+
+  const record = makeRecord();
+  setTimeout(function () {
+    finishRecordSubmit(record);
+  }, 1200);
+}
+
+// Reset
+function resetRecordForm() {
+  recordForm.reset();
+  touchedFields = {};
+  hideSummary();
+  clearRecordResult();
+
+  for (let i = 0; i < recordFields.length; i++) {
+    clearFieldResult(recordFields[i]);
+  }
+
+  setExtraArea(recordStopArea, false);
+  setExtraArea(recordCheerArea, false);
+  cheerCheck.setAttribute('aria-expanded', 'false');
+  setRecordSubmitting(false, '기록 공유하기');
+  recordDate.max = getToday();
+  updateLiveInfo();
+}
+
+function handleRecordReset() {
+  resetRecordForm();
+  showRecordResult('작성 중이던 내용을 모두 지웠어요. 처음부터 다시 작성해주세요.', 'info');
+}
+
+// Events
+for (let i = 0; i < recordFields.length; i++) {
+  const field = recordFields[i];
+  if (field.group) {
+    continue;
+  }
+
+  field.input.addEventListener('input', refreshRecordFeedback);
+  field.input.addEventListener('change', refreshRecordFeedback);
+  field.input.addEventListener('blur', function () {
+    touchedFields[field.key] = true;
+    refreshRecordFeedback();
+  });
+}
+
+for (let i = 0; i < finishRadios.length; i++) {
+  finishRadios[i].addEventListener('change', handleFinishChange);
+}
+cheerCheck.addEventListener('change', handleCheerChange);
+recordForm.addEventListener('submit', handleRecordSubmit);
+recordResetButton.addEventListener('click', handleRecordReset);
+
+cheerCheck.setAttribute('aria-expanded', 'false');
+recordDate.max = getToday();
+updateLiveInfo();
+renderRecords();

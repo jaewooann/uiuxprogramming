@@ -330,6 +330,234 @@ select {
   color: #4b3f9e;
 }
 
+/* Record form */
+textarea {
+  width: 100%;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+button:disabled,
+button:disabled:hover {
+  color: #fff;
+  background-color: #aaa;
+  border-color: #aaa;
+  cursor: not-allowed;
+}
+
+.record-form {
+  padding: 24px;
+  background-color: #fff;
+  border-radius: 8px;
+}
+
+.required-guide {
+  font-size: 15px;
+  color: #666;
+}
+
+.required-mark {
+  color: #d93025;
+}
+
+.record-form fieldset {
+  padding: 0;
+  border: none;
+}
+
+.record-form legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: bold;
+}
+
+.record-form .field label,
+.record-form .field legend {
+  margin-bottom: 2px;
+}
+
+.field .checkbox {
+  font-weight: normal;
+}
+
+.help {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #666;
+}
+
+#record-nickname,
+#record-run,
+#record-date,
+#record-stop-reason,
+#record-cheer-name,
+#record-cheer-message {
+  width: 100%;
+  max-width: 360px;
+}
+
+.field-row {
+  display: flex;
+  gap: 20px;
+}
+
+.field-row .field {
+  flex: 1;
+}
+
+#record-distance,
+#record-time {
+  width: 100%;
+  max-width: 200px;
+}
+
+.counter {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.counter.ok {
+  color: #1a8f4c;
+}
+
+.field-status {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.field-status:empty {
+  display: none;
+}
+
+.field-status.error {
+  color: #d93025;
+}
+
+.field-status.success {
+  color: #1a8f4c;
+}
+
+.input-ok {
+  border-color: #1a8f4c;
+}
+
+.extra-area {
+  margin-top: 10px;
+  padding: 16px;
+  background-color: #f7f7fb;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.extra-area[hidden] {
+  display: none;
+}
+
+.extra-area .help {
+  margin-top: 0;
+}
+
+.extra-area .field-status,
+.extra-area .counter {
+  margin-bottom: 12px;
+}
+
+.record-summary {
+  display: none;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  color: #d93025;
+  background-color: #fdeceb;
+  border: 1px solid #d93025;
+  border-radius: 8px;
+}
+
+.record-summary.show {
+  display: block;
+}
+
+.record-summary.fixed {
+  color: #1a8f4c;
+  background-color: #e8f5ed;
+  border-color: #1a8f4c;
+}
+
+.record-summary p {
+  margin: 0 0 6px;
+  font-weight: bold;
+}
+
+.record-summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.record-summary button {
+  padding: 0;
+  font-size: 15px;
+  color: #d93025;
+  text-decoration: underline;
+  background-color: transparent;
+}
+
+.record-result {
+  margin: 16px 0 0;
+  font-size: 15px;
+}
+
+.record-result:empty {
+  display: none;
+}
+
+.record-result.info {
+  color: #4b3f9e;
+}
+
+.record-result.success {
+  color: #1a8f4c;
+}
+
+.record-result.error {
+  color: #d93025;
+}
+
+.board-title {
+  margin-top: 32px;
+}
+
+.record-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.record-item {
+  padding: 16px 20px;
+  background-color: #fff;
+  border-left: 4px solid #4b3f9e;
+  border-radius: 8px;
+}
+
+.record-item h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.record-item p {
+  margin: 4px 0 0;
+}
+
+.record-meta {
+  font-size: 14px;
+  color: #666;
+}
+
 /* Footer */
 footer {
   padding: 20px;
@@ -379,5 +607,14 @@ footer {
 
   .step-list li {
     font-size: 13px;
+  }
+
+  .record-form {
+    padding: 18px;
+  }
+
+  .field-row {
+    flex-direction: column;
+    gap: 0;
   }
 }
