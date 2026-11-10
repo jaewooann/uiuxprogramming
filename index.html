@@ -8,20 +8,36 @@
   </head>
 
   <body>
-    <header>
-      <h1>동네런 러닝 크루</h1>
-      <p>혼자 달리기 힘들 때, 우리 동네 사람들과 함께 달려요.</p>
-
-      <nav aria-label="주요 메뉴">
-        <a href="#about">크루 소개</a>
-        <a href="#activity">활동 내용</a>
-        <a href="#info">크루 안내</a>
-        <a href="#join">참가 신청</a>
-        <a href="#record">기록 공유</a>
-      </nav>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="logo">동네런</a>
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-btn"
+          aria-expanded="false"
+          aria-controls="main-menu"
+        >
+          메뉴 열기
+        </button>
+        <nav aria-label="주요 메뉴">
+          <ul class="menu" id="main-menu">
+            <li><a href="#about">크루 소개</a></li>
+            <li><a href="#activity">활동 내용</a></li>
+            <li><a href="#info">코스·일정</a></li>
+            <li><a href="#join">참가 신청</a></li>
+            <li><a href="#record">기록 공유</a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
 
     <main>
+      <div class="hero" id="top">
+        <h1>동네런 러닝 크루</h1>
+        <p>혼자 달리기 힘들 때, 우리 동네 사람들과 함께 달려요.</p>
+      </div>
+
       <section id="about">
         <h2>크루 소개</h2>
         <h3>퇴근 후 30분, 함께 달리는 동네 모임</h3>
@@ -55,12 +71,12 @@
           </li>
         </ul>
         <div class="btn-wrap">
-          <a href="#info" class="btn">크루 안내 보기</a>
+          <a href="#info" class="btn">코스·일정 보기</a>
         </div>
       </section>
 
       <section id="info">
-        <h2>크루 안내</h2>
+        <h2>코스·일정</h2>
         <div class="tab-menu">
           <button type="button" class="tab-btn active">코스</button>
           <button type="button" class="tab-btn">일정</button>
@@ -238,7 +254,7 @@
       </section>
 
       <section id="record">
-        <h2>러닝 기록 공유</h2>
+        <h2>기록 공유</h2>
         <p>
           오늘 달린 기록과 짧은 후기를 남겨주세요. 공유한 기록은 아래 크루 기록
           게시판에 올라가요.
@@ -416,7 +432,18 @@
         </form>
 
         <h3 class="board-title">크루 기록 게시판</h3>
-        <p id="record-empty" class="help">아직 공유된 기록이 없어요. 첫 기록을 남겨주세요!</p>
+        <div class="filter" role="group" aria-label="참가한 러닝으로 보기">
+          <button type="button" class="filter-btn" data-run="전체" aria-pressed="true">전체</button>
+          <button type="button" class="filter-btn" data-run="화요일 저녁 5km" aria-pressed="false">화요일 5km</button>
+          <button type="button" class="filter-btn" data-run="목요일 저녁 인터벌" aria-pressed="false">목요일 인터벌</button>
+          <button type="button" class="filter-btn" data-run="토요일 아침 10km" aria-pressed="false">토요일 10km</button>
+          <button type="button" class="filter-btn" data-run="개인 러닝" aria-pressed="false">개인 러닝</button>
+        </div>
+        <p id="record-count" class="record-count" aria-live="polite"></p>
+        <div id="record-empty" class="record-empty">
+          <p id="record-empty-text"></p>
+          <button type="button" class="btn-sub" id="filter-reset-btn">전체 기록 보기</button>
+        </div>
         <ul id="record-list" class="record-list"></ul>
       </section>
     </main>

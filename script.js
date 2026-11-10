@@ -17,6 +17,74 @@ for (let i = 0; i < tabButtons.length; i++) {
   });
 }
 
+// Navigation
+const siteHeader = document.querySelector('.site-header');
+const menuButton = document.querySelector('#menu-btn');
+const mainMenu = document.querySelector('#main-menu');
+const menuLinks = document.querySelectorAll('.menu a');
+const mobileQuery = window.matchMedia('(max-width: 768px)');
+
+function setCurrentMenu(id) {
+  for (let i = 0; i < menuLinks.length; i++) {
+    if (menuLinks[i].getAttribute('href') === '#' + id) {
+      menuLinks[i].setAttribute('aria-current', 'page');
+    } else {
+      menuLinks[i].removeAttribute('aria-current');
+    }
+  }
+}
+
+function updateCurrentMenu() {
+  const offset = Math.max(siteHeader.offsetHeight + 20, window.innerHeight / 3);
+  let currentId = menuLinks[0].getAttribute('href').slice(1);
+
+  for (let i = 0; i < menuLinks.length; i++) {
+    const id = menuLinks[i].getAttribute('href').slice(1);
+    const section = document.getElementById(id);
+    if (section.getBoundingClientRect().top <= offset) {
+      currentId = id;
+    }
+  }
+
+  const pageBottom = window.innerHeight + window.scrollY;
+  if (pageBottom >= document.documentElement.scrollHeight - 2) {
+    currentId = menuLinks[menuLinks.length - 1].getAttribute('href').slice(1);
+  }
+
+  setCurrentMenu(currentId);
+}
+
+function openMenu() {
+  mainMenu.classList.add('open');
+  menuButton.textContent = '메뉴 닫기';
+  menuButton.setAttribute('aria-expanded', 'true');
+}
+
+function closeMenu() {
+  mainMenu.classList.remove('open');
+  menuButton.textContent = '메뉴 열기';
+  menuButton.setAttribute('aria-expanded', 'false');
+}
+
+menuButton.addEventListener('click', function () {
+  if (mainMenu.classList.contains('open')) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
+});
+
+for (let i = 0; i < menuLinks.length; i++) {
+  menuLinks[i].addEventListener('click', closeMenu);
+}
+
+mobileQuery.addEventListener('change', closeMenu);
+window.addEventListener('scroll', updateCurrentMenu);
+window.addEventListener('hashchange', updateCurrentMenu);
+window.addEventListener('resize', updateCurrentMenu);
+window.addEventListener('load', updateCurrentMenu);
+updateCurrentMenu();
+
 // Join flow
 const form = document.querySelector('#join-form');
 const steps = document.querySelectorAll('.step');
@@ -343,6 +411,10 @@ const recordSummary = document.querySelector('#record-summary');
 const recordResult = document.querySelector('#record-result');
 const recordList = document.querySelector('#record-list');
 const recordEmpty = document.querySelector('#record-empty');
+const recordEmptyText = document.querySelector('#record-empty-text');
+const recordCount = document.querySelector('#record-count');
+const filterButtons = document.querySelectorAll('.filter-btn');
+const filterResetButton = document.querySelector('#filter-reset-btn');
 
 const recordNickname = document.querySelector('#record-nickname');
 const recordRun = document.querySelector('#record-run');
@@ -369,6 +441,7 @@ const PACE_DEFAULT_TEXT = '거리와 시간을 입력하면 페이스를 계산�
 let touchedFields = {};
 let isRecordSubmitting = false;
 let hasTriedSubmit = false;
+let currentFilter = '전체';
 
 function getToday() {
   const today = new Date();
@@ -832,11 +905,33 @@ function renderRecords() {
     records = [];
   }
 
-  recordList.textContent = '';
-  recordEmpty.hidden = records.length > 0;
-
+  const shownRecords = [];
   for (let i = 0; i < records.length; i++) {
-    const record = records[i];
+    if (currentFilter === '전체' || records[i].run === currentFilter) {
+      shownRecords.push(records[i]);
+    }
+  }
+
+  if (currentFilter === '전체' || records.length === 0) {
+    recordCount.textContent = '전체 기록 ' + records.length + '개';
+  } else {
+    recordCount.textContent =
+      currentFilter + ' 기록 ' + shownRecords.length + '개 (전체 ' + records.length + '개)';
+  }
+
+  recordEmpty.hidden = shownRecords.length > 0;
+  if (records.length === 0) {
+    recordEmptyText.textContent = '아직 공유된 기록이 없어요. 위에서 첫 기록을 남겨주세요!';
+    filterResetButton.hidden = true;
+  } else {
+    recordEmptyText.textContent =
+      currentFilter + ' 기록은 아직 없어요. 다른 러닝을 고르거나 전체 기록을 확인해주세요.';
+    filterResetButton.hidden = false;
+  }
+
+  recordList.textContent = '';
+  for (let i = 0; i < shownRecords.length; i++) {
+    const record = shownRecords[i];
     const item = document.createElement('li');
     item.className = 'record-item';
 
@@ -860,6 +955,15 @@ function renderRecords() {
 
     recordList.appendChild(item);
   }
+}
+
+function setRecordFilter(run) {
+  currentFilter = run;
+  for (let i = 0; i < filterButtons.length; i++) {
+    const pressed = filterButtons[i].dataset.run === run;
+    filterButtons[i].setAttribute('aria-pressed', String(pressed));
+  }
+  renderRecords();
 }
 
 // Submit
@@ -897,7 +1001,7 @@ function finishRecordSubmit(record) {
   }
 
   resetRecordForm();
-  renderRecords();
+  setRecordFilter('전체');
   showRecordResult(
     '공유 완료: ' + record.nickname + '님의 기록이 아래 크루 기록 게시판에 올라갔어요.',
     'success',
@@ -980,6 +1084,14 @@ for (let i = 0; i < finishRadios.length; i++) {
   finishRadios[i].addEventListener('change', handleFinishChange);
 }
 cheerCheck.addEventListener('change', handleCheerChange);
+for (let i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener('click', function () {
+    setRecordFilter(filterButtons[i].dataset.run);
+  });
+}
+filterResetButton.addEventListener('click', function () {
+  setRecordFilter('전체');
+});
 recordForm.addEventListener('submit', handleRecordSubmit);
 recordResetButton.addEventListener('click', handleRecordReset);
 
