@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>동네런</title>
+    <title>동네런 러닝 크루</title>
     <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
+    <a href="#main" class="skip-link">본문 바로가기</a>
     <header class="site-header">
       <div class="header-inner">
         <a href="#top" class="logo">동네런</a>
@@ -32,7 +33,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <div class="hero" id="top">
         <h1>동네런 러닝 크루</h1>
         <p>혼자 달리기 힘들 때, 우리 동네 사람들과 함께 달려요.</p>
@@ -77,20 +78,20 @@
 
       <section id="info">
         <h2>코스·일정</h2>
-        <div class="tab-menu">
-          <button type="button" class="tab-btn active">코스</button>
-          <button type="button" class="tab-btn">일정</button>
-          <button type="button" class="tab-btn">준비물</button>
+        <div class="tab-menu" role="tablist" aria-label="코스·일정 안내">
+          <button type="button" class="tab-btn active" role="tab" id="tab-course" aria-selected="true" aria-controls="panel-course">코스</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">일정</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-items" aria-selected="false" aria-controls="panel-items" tabindex="-1">준비물</button>
         </div>
 
-        <div class="tab-panel active">
+        <div class="tab-panel active" role="tabpanel" id="panel-course" aria-labelledby="tab-course" tabindex="0">
           <h3>한강공원 순환 코스 (5km)</h3>
           <p>
             공원 입구에서 출발해 반환점을 돌아오는 평지 코스입니다. 처음 오시는
             분도 편하게 달릴 수 있어요.
           </p>
         </div>
-        <div class="tab-panel">
+        <div class="tab-panel" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" tabindex="0">
           <h3>정기 러닝 일정</h3>
           <ul>
             <li>화요일 저녁 8시 - 가볍게 5km</li>
@@ -98,7 +99,7 @@
             <li>토요일 아침 7시 - 10km 장거리</li>
           </ul>
         </div>
-        <div class="tab-panel">
+        <div class="tab-panel" role="tabpanel" id="panel-items" aria-labelledby="tab-items" tabindex="0">
           <h3>준비물</h3>
           <ul>
             <li>러닝화와 가벼운 옷차림</li>
@@ -111,7 +112,7 @@
       <section id="join">
         <h2>참가 신청</h2>
         <ol class="step-list">
-          <li class="current">시작</li>
+          <li class="current" aria-current="step">시작</li>
           <li>이름 입력</li>
           <li>요일 선택</li>
           <li>확인</li>
@@ -120,7 +121,7 @@
 
         <form id="join-form" novalidate>
           <div class="step active">
-            <h3>동네런과 함께 달려요</h3>
+            <h3 tabindex="-1">동네런과 함께 달려요</h3>
             <p>
               이름을 입력하고 참가 요일과 페이스 그룹을 고르면 신청이 끝나요.
               처음 오시는 분도 편하게 신청해주세요.
@@ -131,38 +132,40 @@
           </div>
 
           <div class="step">
-            <h3>이름을 알려주세요</h3>
+            <h3 tabindex="-1">이름을 알려주세요</h3>
             <div class="field">
               <label for="name">이름</label>
               <input
                 type="text"
                 id="name"
                 name="name"
-                placeholder="이름을 입력해주세요."
+                required
+                placeholder="2글자 이상 입력해주세요."
+                aria-describedby="name-message"
               />
             </div>
             <p id="name-message" class="message"></p>
             <div class="step-buttons">
               <button type="button" class="btn-sub" id="name-prev-btn">
-                이전
+                이전 단계
               </button>
-              <button type="button" id="name-next-btn">다음</button>
+              <button type="button" id="name-next-btn">다음 단계</button>
             </div>
           </div>
 
           <div class="step">
-            <h3>참가 요일과 페이스를 골라주세요</h3>
+            <h3 tabindex="-1">참가 요일과 페이스를 골라주세요</h3>
             <div class="field">
               <label for="day">참가 요일</label>
-              <select id="day" name="day">
+              <select id="day" name="day" required aria-describedby="choice-message">
                 <option value="">요일 선택</option>
                 <option value="화요일 저녁">화요일 저녁</option>
                 <option value="목요일 저녁">목요일 저녁</option>
                 <option value="토요일 아침">토요일 아침</option>
               </select>
             </div>
-            <div class="field">
-              <p class="field-title">페이스 그룹</p>
+            <fieldset class="field">
+              <legend class="field-title">페이스 그룹</legend>
               <label class="radio">
                 <input type="radio" name="pace" value="초보 그룹" />
                 초보 그룹 (걷기와 달리기를 섞어서)
@@ -171,7 +174,7 @@
                 <input type="radio" name="pace" value="중급 그룹" />
                 중급 그룹 (쉬지 않고 5km)
               </label>
-            </div>
+            </fieldset>
 
             <button type="button" class="btn-link" id="pace-open-btn">
               어떤 그룹이 맞을지 모르겠다면? 내 페이스 확인하기
@@ -204,10 +207,10 @@
                   placeholder="예: 25"
                 />
               </div>
-              <p id="pace-result" class="message"></p>
+              <p id="pace-result" class="message" aria-live="polite"></p>
               <div class="step-buttons">
                 <button type="button" class="btn-sub" id="pace-cancel-btn">
-                  취소
+                  페이스 확인 취소
                 </button>
                 <button type="button" id="pace-calc-btn">페이스 계산하기</button>
               </div>
@@ -216,35 +219,35 @@
               </button>
             </div>
 
-            <p id="choice-message" class="message"></p>
+            <p id="choice-message" class="message" aria-live="polite"></p>
             <div class="step-buttons">
               <button type="button" class="btn-sub" id="choice-prev-btn">
-                이전
+                이전 단계
               </button>
-              <button type="button" id="choice-next-btn">다음</button>
+              <button type="button" id="choice-next-btn">다음 단계</button>
             </div>
           </div>
 
           <div class="step">
-            <h3>신청 내용을 확인해주세요</h3>
+            <h3 tabindex="-1">신청 내용을 확인해주세요</h3>
             <ul class="summary">
               <li>이름: <strong id="confirm-name"></strong></li>
               <li>참가 요일: <strong id="confirm-day"></strong></li>
               <li>페이스 그룹: <strong id="confirm-pace"></strong></li>
               <li>내 페이스: <strong id="confirm-my-pace"></strong></li>
             </ul>
-            <p>내용을 고치려면 이전 버튼을 눌러주세요.</p>
+            <p>내용을 고치려면 이전 단계 버튼을 눌러주세요.</p>
             <div class="step-buttons">
               <button type="button" class="btn-sub" id="confirm-prev-btn">
-                이전
+                이전 단계
               </button>
               <button type="submit">신청하기</button>
             </div>
           </div>
 
           <div class="step">
-            <h3>신청 완료!</h3>
-            <p id="done-message" class="message success"></p>
+            <h3 tabindex="-1">신청 완료!</h3>
+            <p id="done-message" class="message success" aria-live="polite"></p>
             <p>당일 10분 전까지 한강공원 입구로 와주세요.</p>
             <div class="step-buttons">
               <button type="button" id="restart-btn">다시 신청하기</button>
@@ -259,17 +262,18 @@
           오늘 달린 기록과 짧은 후기를 남겨주세요. 공유한 기록은 아래 크루 기록
           게시판에 올라가요.
         </p>
-        <p class="required-guide"><span class="required-mark">*</span> 표시는 꼭 입력해야 하는 항목이에요.</p>
+        <p class="required-guide"><span class="required-mark" aria-hidden="true">*</span> 표시는 꼭 입력해야 하는 항목이에요. (선택이라고 적힌 항목만 빼고 모두 필수예요.)</p>
 
         <form id="record-form" class="record-form" novalidate>
           <div id="record-summary" class="record-summary" tabindex="-1"></div>
 
           <div class="field">
-            <label for="record-nickname">닉네임 <span class="required-mark">*</span></label>
+            <label for="record-nickname">닉네임 <span class="required-mark" aria-hidden="true">*</span></label>
             <p id="record-nickname-help" class="help">크루에서 부르는 이름을 2~10자로 입력해주세요.</p>
             <input
               type="text"
               id="record-nickname"
+              required
               name="nickname"
               maxlength="10"
               placeholder="예: 달리는민지"
@@ -280,10 +284,11 @@
           </div>
 
           <div class="field">
-            <label for="record-run">참가한 러닝 <span class="required-mark">*</span></label>
+            <label for="record-run">참가한 러닝 <span class="required-mark" aria-hidden="true">*</span></label>
             <p id="record-run-help" class="help">크루 정기 러닝이 아니면 개인 러닝을 골라주세요.</p>
             <select
               id="record-run"
+              required
               name="run"
               aria-describedby="record-run-help record-run-status"
             >
@@ -297,11 +302,12 @@
           </div>
 
           <div class="field">
-            <label for="record-date">달린 날짜 <span class="required-mark">*</span></label>
+            <label for="record-date">달린 날짜 <span class="required-mark" aria-hidden="true">*</span></label>
             <p id="record-date-help" class="help">오늘이나 지난 날짜만 고를 수 있어요.</p>
             <input
               type="date"
               id="record-date"
+              required
               name="date"
               aria-describedby="record-date-help record-date-status"
             />
@@ -310,11 +316,12 @@
 
           <div class="field-row">
             <div class="field">
-              <label for="record-distance">달린 거리 (km) <span class="required-mark">*</span></label>
+              <label for="record-distance">달린 거리 (km) <span class="required-mark" aria-hidden="true">*</span></label>
               <p id="record-distance-help" class="help">0.1km ~ 42.195km 사이 숫자</p>
               <input
                 type="number"
                 id="record-distance"
+                required
                 name="distance"
                 min="0.1"
                 max="42.195"
@@ -325,11 +332,12 @@
               <p id="record-distance-status" class="field-status"></p>
             </div>
             <div class="field">
-              <label for="record-time">걸린 시간 (분) <span class="required-mark">*</span></label>
+              <label for="record-time">걸린 시간 (분) <span class="required-mark" aria-hidden="true">*</span></label>
               <p id="record-time-help" class="help">1분 ~ 600분 사이 숫자</p>
               <input
                 type="number"
                 id="record-time"
+                required
                 name="time"
                 min="1"
                 max="600"
@@ -342,10 +350,10 @@
           <p id="record-pace" class="counter">거리와 시간을 입력하면 페이스를 계산해 보여드려요.</p>
 
           <fieldset class="field">
-            <legend>완주 여부 <span class="required-mark">*</span></legend>
+            <legend>완주 여부 <span class="required-mark" aria-hidden="true">*</span></legend>
             <p id="record-finish-help" class="help">중간에 멈췄다면 이유를 함께 알려주세요.</p>
             <label class="radio">
-              <input type="radio" name="finish" value="완주" aria-describedby="record-finish-help record-finish-status" />
+              <input type="radio" name="finish" value="완주" required aria-describedby="record-finish-help record-finish-status" />
               계획한 거리를 다 달렸어요
             </label>
             <label class="radio">
@@ -355,10 +363,11 @@
             <p id="record-finish-status" class="field-status"></p>
 
             <div id="record-stop-area" class="extra-area" hidden>
-              <label for="record-stop-reason">멈춘 이유 <span class="required-mark">*</span></label>
+              <label for="record-stop-reason">멈춘 이유 <span class="required-mark" aria-hidden="true">*</span></label>
               <p id="record-stop-reason-help" class="help">다음 러닝 때 페이스를 맞추는 데 참고할게요.</p>
               <select
                 id="record-stop-reason"
+                required
                 name="stopReason"
                 disabled
                 aria-describedby="record-stop-reason-help record-stop-reason-status"
@@ -374,10 +383,11 @@
           </fieldset>
 
           <div class="field">
-            <label for="record-review">한 줄 후기 <span class="required-mark">*</span></label>
+            <label for="record-review">한 줄 후기 <span class="required-mark" aria-hidden="true">*</span></label>
             <p id="record-review-help" class="help">오늘 달린 느낌을 10~150자로 적어주세요.</p>
             <textarea
               id="record-review"
+              required
               name="review"
               rows="3"
               maxlength="150"
@@ -395,11 +405,12 @@
             </label>
 
             <div id="record-cheer-area" class="extra-area" hidden>
-              <label for="record-cheer-name">응원할 크루원 <span class="required-mark">*</span></label>
+              <label for="record-cheer-name">응원할 크루원 <span class="required-mark" aria-hidden="true">*</span></label>
               <p id="record-cheer-name-help" class="help">크루원의 닉네임을 2~10자로 입력해주세요.</p>
               <input
                 type="text"
                 id="record-cheer-name"
+                required
                 name="cheerName"
                 maxlength="10"
                 disabled
@@ -407,11 +418,12 @@
               />
               <p id="record-cheer-name-status" class="field-status"></p>
 
-              <label for="record-cheer-message">응원 메시지 <span class="required-mark">*</span></label>
+              <label for="record-cheer-message">응원 메시지 <span class="required-mark" aria-hidden="true">*</span></label>
               <p id="record-cheer-message-help" class="help">5~50자로 짧게 남겨주세요.</p>
               <input
                 type="text"
                 id="record-cheer-message"
+                required
                 name="cheerMessage"
                 maxlength="50"
                 disabled
@@ -433,11 +445,11 @@
 
         <h3 class="board-title">크루 기록 게시판</h3>
         <div class="filter" role="group" aria-label="참가한 러닝으로 보기">
-          <button type="button" class="filter-btn" data-run="전체" aria-pressed="true">전체</button>
-          <button type="button" class="filter-btn" data-run="화요일 저녁 5km" aria-pressed="false">화요일 5km</button>
-          <button type="button" class="filter-btn" data-run="목요일 저녁 인터벌" aria-pressed="false">목요일 인터벌</button>
-          <button type="button" class="filter-btn" data-run="토요일 아침 10km" aria-pressed="false">토요일 10km</button>
-          <button type="button" class="filter-btn" data-run="개인 러닝" aria-pressed="false">개인 러닝</button>
+          <button type="button" class="filter-btn" data-run="전체" aria-pressed="true"><span class="check" aria-hidden="true">✓ </span>전체</button>
+          <button type="button" class="filter-btn" data-run="화요일 저녁 5km" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>화요일 5km</button>
+          <button type="button" class="filter-btn" data-run="목요일 저녁 인터벌" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>목요일 인터벌</button>
+          <button type="button" class="filter-btn" data-run="토요일 아침 10km" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>토요일 10km</button>
+          <button type="button" class="filter-btn" data-run="개인 러닝" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>개인 러닝</button>
         </div>
         <p id="record-count" class="record-count" aria-live="polite"></p>
         <div id="record-empty" class="record-empty">

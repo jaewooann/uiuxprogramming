@@ -5,15 +5,41 @@ const tabPanels = document.querySelectorAll('.tab-panel');
 function showTab(index) {
   for (let i = 0; i < tabButtons.length; i++) {
     tabButtons[i].classList.remove('active');
+    tabButtons[i].setAttribute('aria-selected', 'false');
+    tabButtons[i].setAttribute('tabindex', '-1');
     tabPanels[i].classList.remove('active');
   }
   tabButtons[index].classList.add('active');
+  tabButtons[index].setAttribute('aria-selected', 'true');
+  tabButtons[index].removeAttribute('tabindex');
   tabPanels[index].classList.add('active');
+}
+
+function handleTabKeydown(event, index) {
+  let next = -1;
+  if (event.key === 'ArrowRight') {
+    next = (index + 1) % tabButtons.length;
+  } else if (event.key === 'ArrowLeft') {
+    next = (index - 1 + tabButtons.length) % tabButtons.length;
+  } else if (event.key === 'Home') {
+    next = 0;
+  } else if (event.key === 'End') {
+    next = tabButtons.length - 1;
+  }
+
+  if (next !== -1) {
+    event.preventDefault();
+    showTab(next);
+    tabButtons[next].focus();
+  }
 }
 
 for (let i = 0; i < tabButtons.length; i++) {
   tabButtons[i].addEventListener('click', function () {
     showTab(i);
+  });
+  tabButtons[i].addEventListener('keydown', function (event) {
+    handleTabKeydown(event, i);
   });
 }
 
@@ -79,6 +105,12 @@ for (let i = 0; i < menuLinks.length; i++) {
 }
 
 mobileQuery.addEventListener('change', closeMenu);
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape' && mainMenu.classList.contains('open')) {
+    closeMenu();
+    menuButton.focus();
+  }
+});
 window.addEventListener('scroll', updateCurrentMenu);
 window.addEventListener('hashchange', updateCurrentMenu);
 window.addEventListener('resize', updateCurrentMenu);
@@ -101,14 +133,41 @@ let currentStep = 0;
 function goToStep(index) {
   steps[currentStep].classList.remove('active');
   stepItems[currentStep].classList.remove('current');
+  stepItems[currentStep].removeAttribute('aria-current');
   steps[index].classList.add('active');
   stepItems[index].classList.add('current');
+  stepItems[index].setAttribute('aria-current', 'step');
   currentStep = index;
+  steps[index].querySelector('h3').focus();
 }
 
 function showMessage(target, text, type) {
-  target.textContent = text;
+  target.textContent = '';
   target.className = 'message ' + type;
+
+  let icon = '';
+  if (type === 'error') {
+    icon = '⚠';
+  } else if (type === 'success') {
+    icon = '✓';
+  }
+  if (icon !== '') {
+    const span = document.createElement('span');
+    span.className = 'icon';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = icon;
+    target.appendChild(span);
+  }
+  target.appendChild(document.createTextNode(text));
+}
+
+function setInvalid(input, invalid) {
+  input.classList.toggle('input-error', invalid);
+  if (invalid) {
+    input.setAttribute('aria-invalid', 'true');
+  } else {
+    input.removeAttribute('aria-invalid');
+  }
 }
 
 function clearMessage(target) {
@@ -134,8 +193,8 @@ function handleNameInput() {
   } else if (name.length < 2) {
     showMessage(nameMessage, '이름은 2글자 이상 입력해주세요.', 'error');
   } else {
-    showMessage(nameMessage, name + '님, 반가워요! 다음 버튼을 눌러주세요.', 'info');
-    nameInput.classList.remove('input-error');
+    showMessage(nameMessage, name + '님, 반가워요! 다음 단계 버튼을 눌러주세요.', 'info');
+    setInvalid(nameInput, false);
   }
 }
 
@@ -145,10 +204,11 @@ function handleNameNext() {
   if (name.length < 2) {
     showMessage(
       nameMessage,
-      '이름 입력칸에 2글자 이상 입력한 뒤 다음 버튼을 눌러주세요.',
+      '이름 입력칸에 2글자 이상 입력한 뒤 다음 단계 버튼을 눌러주세요.',
       'error',
     );
-    nameInput.classList.add('input-error');
+    setInvalid(nameInput, true);
+    nameInput.focus();
     return;
   }
 
@@ -161,7 +221,7 @@ function handleDayChange() {
     showMessage(choiceMessage, '참가 요일을 선택해주세요.', 'error');
   } else {
     showMessage(choiceMessage, daySelect.value + ' 러닝을 선택했어요.', 'success');
-    daySelect.classList.remove('input-error');
+    setInvalid(daySelect, false);
   }
 }
 
@@ -176,7 +236,7 @@ function handleChoiceNext() {
   if (day === '' && pace === '') {
     showMessage(
       choiceMessage,
-      '참가 요일과 페이스 그룹을 모두 선택한 뒤 다음 버튼을 눌러주세요.',
+      '참가 요일과 페이스 그룹을 모두 선택한 뒤 다음 단계 버튼을 눌러주세요.',
       'error',
     );
   } else if (day === '') {
@@ -186,7 +246,10 @@ function handleChoiceNext() {
   }
 
   if (day === '') {
-    daySelect.classList.add('input-error');
+    setInvalid(daySelect, true);
+    daySelect.focus();
+  } else if (pace === '') {
+    paceRadios[0].focus();
   }
   if (day === '' || pace === '') {
     return;
@@ -211,6 +274,7 @@ let myPace = '';
 function openPaceCheck() {
   paceCheck.classList.add('open');
   paceOpenButton.classList.add('hidden');
+  distanceInput.focus();
 }
 
 function closePaceCheck() {
@@ -303,6 +367,7 @@ function applyPace() {
   myPace = calculatedPace;
 
   closePaceCheck();
+  paceOpenButton.focus();
   showMessage(
     choiceMessage,
     '페이스 확인 결과에 따라 ' + recommendedGroup + '을 선택했어요.',
@@ -312,6 +377,7 @@ function applyPace() {
 
 function cancelPaceCheck() {
   closePaceCheck();
+  paceOpenButton.focus();
 
   if (getPace() === '') {
     showMessage(
@@ -344,6 +410,18 @@ function fillConfirm() {
 function handleSubmit(event) {
   event.preventDefault();
 
+  if (currentStep === 1) {
+    handleNameNext();
+    return;
+  }
+  if (currentStep === 2) {
+    if (document.activeElement === distanceInput || document.activeElement === timeInput) {
+      calculatePace();
+    } else {
+      handleChoiceNext();
+    }
+    return;
+  }
   if (currentStep !== 3) {
     return;
   }
@@ -364,8 +442,8 @@ function handleRestart() {
   clearMessage(nameMessage);
   clearMessage(choiceMessage);
   doneMessage.textContent = '';
-  nameInput.classList.remove('input-error');
-  daySelect.classList.remove('input-error');
+  setInvalid(nameInput, false);
+  setInvalid(daySelect, false);
   closePaceCheck();
   hideRecommend();
   clearMessage(paceResult);
