@@ -26,6 +26,7 @@
             <li><a href="#about">크루 소개</a></li>
             <li><a href="#activity">활동 내용</a></li>
             <li><a href="#info">코스·일정</a></li>
+            <li><a href="#faq">자주 묻는 질문</a></li>
             <li><a href="#join">참가 신청</a></li>
             <li><a href="#record">기록 공유</a></li>
           </ul>
@@ -79,19 +80,19 @@
       <section id="info">
         <h2>코스·일정</h2>
         <div class="tab-menu" role="tablist" aria-label="코스·일정 안내">
-          <button type="button" class="tab-btn active" role="tab" id="tab-course" aria-selected="true" aria-controls="panel-course">코스</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-course" aria-selected="true" aria-controls="panel-course">코스</button>
           <button type="button" class="tab-btn" role="tab" id="tab-schedule" aria-selected="false" aria-controls="panel-schedule" tabindex="-1">일정</button>
           <button type="button" class="tab-btn" role="tab" id="tab-items" aria-selected="false" aria-controls="panel-items" tabindex="-1">준비물</button>
         </div>
 
-        <div class="tab-panel active" role="tabpanel" id="panel-course" aria-labelledby="tab-course" tabindex="0">
+        <div class="tab-panel panel-box" role="tabpanel" id="panel-course" aria-labelledby="tab-course" tabindex="0">
           <h3>한강공원 순환 코스 (5km)</h3>
           <p>
             공원 입구에서 출발해 반환점을 돌아오는 평지 코스입니다. 처음 오시는
             분도 편하게 달릴 수 있어요.
           </p>
         </div>
-        <div class="tab-panel" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" tabindex="0">
+        <div class="tab-panel panel-box" role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" tabindex="0" hidden>
           <h3>정기 러닝 일정</h3>
           <ul>
             <li>화요일 저녁 8시 - 가볍게 5km</li>
@@ -99,13 +100,66 @@
             <li>토요일 아침 7시 - 10km 장거리</li>
           </ul>
         </div>
-        <div class="tab-panel" role="tabpanel" id="panel-items" aria-labelledby="tab-items" tabindex="0">
+        <div class="tab-panel panel-box" role="tabpanel" id="panel-items" aria-labelledby="tab-items" tabindex="0" hidden>
           <h3>준비물</h3>
           <ul>
             <li>러닝화와 가벼운 옷차림</li>
             <li>마실 물</li>
             <li>비 오는 날은 단체 채팅방 공지를 확인해주세요.</li>
           </ul>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>자주 묻는 질문</h2>
+        <div class="accordion" id="faq-accordion">
+          <div class="accordion-tools">
+            <button type="button" class="btn-sub accordion-toggle-all">모두 펼치기</button>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-heading">
+              <button type="button" class="accordion-trigger" id="faq-q1" aria-expanded="false" aria-controls="faq-a1">
+                <span>달리기를 한 번도 안 해봤는데 참가해도 되나요?</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel panel-box" id="faq-a1" role="region" aria-labelledby="faq-q1" hidden>
+              <p>네, 괜찮아요. 초보 그룹은 걷기와 달리기를 섞어서 천천히 달려요. 어떤 그룹이 맞을지 모르겠다면 참가 신청 단계의 <strong>내 페이스 확인하기</strong>로 추천을 받아보세요.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-heading">
+              <button type="button" class="accordion-trigger" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">
+                <span>비가 오면 러닝은 어떻게 되나요?</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel panel-box" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden>
+              <p>비가 많이 오면 그날 러닝은 쉬어요. 출발 2시간 전까지 단체 채팅방에 공지하니 꼭 확인해주세요.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-heading">
+              <button type="button" class="accordion-trigger" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">
+                <span>정기 러닝에 못 가게 되면 어떻게 하나요?</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel panel-box" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden>
+              <p>단체 채팅방에 미리 알려주시면 돼요. 다른 요일 러닝에 참가하고 싶다면 참가 신청을 한 번 더 하면 돼요.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h3 class="accordion-heading">
+              <button type="button" class="accordion-trigger" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">
+                <span>크루 정기 러닝이 아닌 개인 러닝 기록도 올릴 수 있나요?</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel panel-box" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden>
+              <p>네. 기록 공유에서 참가한 러닝을 <strong>개인 러닝</strong>으로 고르면 돼요. 게시판에서 개인 러닝 필터로 따로 모아 볼 수도 있어요.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -125,6 +179,11 @@
             <p>
               이름을 입력하고 참가 요일과 페이스 그룹을 고르면 신청이 끝나요.
               처음 오시는 분도 편하게 신청해주세요.
+            </p>
+            <p>
+              처음이라면 신청 전에
+              <button type="button" class="btn-link" data-modal-open="rules-modal">크루 규칙 보기</button>를
+              눌러 함께 달릴 때 지킬 약속을 확인해주세요.
             </p>
             <div class="step-buttons">
               <button type="button" id="start-btn">신청 시작하기</button>
@@ -443,7 +502,7 @@
           </div>
         </form>
 
-        <h3 class="board-title">크루 기록 게시판</h3>
+        <h3 class="board-title" id="board-title" tabindex="-1">크루 기록 게시판</h3>
         <div class="filter" role="group" aria-label="참가한 러닝으로 보기">
           <button type="button" class="filter-btn" data-run="전체" aria-pressed="true"><span class="check" aria-hidden="true">✓ </span>전체</button>
           <button type="button" class="filter-btn" data-run="화요일 저녁 5km" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>화요일 5km</button>
@@ -452,6 +511,7 @@
           <button type="button" class="filter-btn" data-run="개인 러닝" aria-pressed="false"><span class="check" aria-hidden="true">✓ </span>개인 러닝</button>
         </div>
         <p id="record-count" class="record-count" aria-live="polite"></p>
+        <p id="board-message" class="board-message" aria-live="polite"></p>
         <div id="record-empty" class="record-empty">
           <p id="record-empty-text"></p>
           <button type="button" class="btn-sub" id="filter-reset-btn">전체 기록 보기</button>
@@ -463,6 +523,32 @@
     <footer>
       <small>2026 동네런 러닝 크루. 모든 권리 보유.</small>
     </footer>
+
+    <dialog class="modal" id="rules-modal" aria-labelledby="rules-modal-title">
+      <div class="modal-box">
+        <h2 id="rules-modal-title" class="modal-title">동네런 크루 규칙</h2>
+        <ul>
+          <li>출발 10분 전까지 모여서 같이 몸을 풀어요.</li>
+          <li>그룹 안에서 가장 느린 사람에게 페이스를 맞춰요.</li>
+          <li>이어폰은 한쪽만 끼고, 길을 건널 때는 다 같이 멈춰요.</li>
+          <li>몸이 불편하면 참지 말고 바로 말해주세요.</li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" data-modal-close>확인했어요</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="delete-modal" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-desc">
+      <div class="modal-box">
+        <h2 id="delete-modal-title" class="modal-title">기록을 삭제할까요?</h2>
+        <p id="delete-modal-desc"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-sub" data-modal-close>취소</button>
+          <button type="button" class="btn-danger" id="delete-confirm-btn">삭제하기</button>
+        </div>
+      </div>
+    </dialog>
 
     <script src="script.js"></script>
   </body>

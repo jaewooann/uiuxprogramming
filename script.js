@@ -1,46 +1,149 @@
 // Tabs
-const tabButtons = document.querySelectorAll('.tab-btn');
-const tabPanels = document.querySelectorAll('.tab-panel');
+function initTabs(tabList) {
+  const tabs = tabList.querySelectorAll('[role="tab"]');
 
-function showTab(index) {
-  for (let i = 0; i < tabButtons.length; i++) {
-    tabButtons[i].classList.remove('active');
-    tabButtons[i].setAttribute('aria-selected', 'false');
-    tabButtons[i].setAttribute('tabindex', '-1');
-    tabPanels[i].classList.remove('active');
+  function selectTab(index) {
+    for (let i = 0; i < tabs.length; i++) {
+      const selected = i === index;
+      const panel = document.getElementById(tabs[i].getAttribute('aria-controls'));
+      tabs[i].setAttribute('aria-selected', String(selected));
+      if (selected) {
+        tabs[i].removeAttribute('tabindex');
+      } else {
+        tabs[i].setAttribute('tabindex', '-1');
+      }
+      panel.hidden = !selected;
+    }
   }
-  tabButtons[index].classList.add('active');
-  tabButtons[index].setAttribute('aria-selected', 'true');
-  tabButtons[index].removeAttribute('tabindex');
-  tabPanels[index].classList.add('active');
+
+  for (let i = 0; i < tabs.length; i++) {
+    tabs[i].addEventListener('click', function () {
+      selectTab(i);
+    });
+
+    tabs[i].addEventListener('keydown', function (event) {
+      let next = -1;
+      if (event.key === 'ArrowRight') {
+        next = (i + 1) % tabs.length;
+      } else if (event.key === 'ArrowLeft') {
+        next = (i - 1 + tabs.length) % tabs.length;
+      } else if (event.key === 'Home') {
+        next = 0;
+      } else if (event.key === 'End') {
+        next = tabs.length - 1;
+      }
+
+      if (next !== -1) {
+        event.preventDefault();
+        selectTab(next);
+        tabs[next].focus();
+      }
+    });
+  }
 }
 
-function handleTabKeydown(event, index) {
-  let next = -1;
-  if (event.key === 'ArrowRight') {
-    next = (index + 1) % tabButtons.length;
-  } else if (event.key === 'ArrowLeft') {
-    next = (index - 1 + tabButtons.length) % tabButtons.length;
-  } else if (event.key === 'Home') {
-    next = 0;
-  } else if (event.key === 'End') {
-    next = tabButtons.length - 1;
+// Accordion
+function setAccordionItem(trigger, open) {
+  const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+  trigger.setAttribute('aria-expanded', String(open));
+  panel.hidden = !open;
+}
+
+function initAccordion(accordion) {
+  const triggers = accordion.querySelectorAll('.accordion-trigger');
+  const toggleAllButton = accordion.querySelector('.accordion-toggle-all');
+
+  function isAllOpen() {
+    for (let i = 0; i < triggers.length; i++) {
+      if (triggers[i].getAttribute('aria-expanded') !== 'true') {
+        return false;
+      }
+    }
+    return true;
   }
 
-  if (next !== -1) {
-    event.preventDefault();
-    showTab(next);
-    tabButtons[next].focus();
+  function updateToggleAll() {
+    if (toggleAllButton) {
+      toggleAllButton.textContent = isAllOpen() ? '모두 접기' : '모두 펼치기';
+    }
+  }
+
+  for (let i = 0; i < triggers.length; i++) {
+    triggers[i].addEventListener('click', function () {
+      const open = triggers[i].getAttribute('aria-expanded') === 'true';
+      setAccordionItem(triggers[i], !open);
+      updateToggleAll();
+    });
+  }
+
+  if (toggleAllButton) {
+    toggleAllButton.addEventListener('click', function () {
+      const open = !isAllOpen();
+      for (let i = 0; i < triggers.length; i++) {
+        setAccordionItem(triggers[i], open);
+      }
+      updateToggleAll();
+    });
   }
 }
 
-for (let i = 0; i < tabButtons.length; i++) {
-  tabButtons[i].addEventListener('click', function () {
-    showTab(i);
+// Modal
+let modalTrigger = null;
+let modalFallbackFocus = null;
+
+function openModal(modal, trigger, fallbackFocus) {
+  modalTrigger = trigger;
+  modalFallbackFocus = fallbackFocus || null;
+  modal.showModal();
+}
+
+function closeModal(modal) {
+  if (modal.open) {
+    modal.close();
+  }
+}
+
+function handleModalClose() {
+  if (modalTrigger && document.body.contains(modalTrigger)) {
+    modalTrigger.focus();
+  } else if (modalFallbackFocus) {
+    modalFallbackFocus.focus();
+  }
+  modalTrigger = null;
+  modalFallbackFocus = null;
+}
+
+const modals = document.querySelectorAll('.modal');
+for (let i = 0; i < modals.length; i++) {
+  modals[i].addEventListener('close', handleModalClose);
+  modals[i].addEventListener('click', function (event) {
+    if (event.target === modals[i]) {
+      closeModal(modals[i]);
+    }
   });
-  tabButtons[i].addEventListener('keydown', function (event) {
-    handleTabKeydown(event, i);
-  });
+}
+
+document.addEventListener('click', function (event) {
+  const openButton = event.target.closest('[data-modal-open]');
+  if (openButton) {
+    openModal(document.getElementById(openButton.dataset.modalOpen), openButton);
+    return;
+  }
+
+  const closeButton = event.target.closest('[data-modal-close]');
+  if (closeButton) {
+    closeModal(closeButton.closest('.modal'));
+  }
+});
+
+const tabLists = document.querySelectorAll('[role="tablist"]');
+for (let i = 0; i < tabLists.length; i++) {
+  initTabs(tabLists[i]);
+}
+
+const accordions = document.querySelectorAll('.accordion');
+for (let i = 0; i < accordions.length; i++) {
+  initAccordion(accordions[i]);
 }
 
 // Navigation
@@ -984,9 +1087,11 @@ function renderRecords() {
   }
 
   const shownRecords = [];
+  const shownIndexes = [];
   for (let i = 0; i < records.length; i++) {
     if (currentFilter === '전체' || records[i].run === currentFilter) {
       shownRecords.push(records[i]);
+      shownIndexes.push(i);
     }
   }
 
@@ -1031,12 +1136,70 @@ function renderRecords() {
       addTextElement(item, 'p', '응원 → ' + record.cheerName + ': ' + record.cheerMessage);
     }
 
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'btn-sub btn-small record-delete';
+    deleteButton.textContent = '삭제';
+    deleteButton.setAttribute('aria-label', record.nickname + '님 ' + record.date + ' 기록 삭제');
+    deleteButton.dataset.index = shownIndexes[i];
+    deleteButton.addEventListener('click', handleDeleteClick);
+    item.appendChild(deleteButton);
+
     recordList.appendChild(item);
   }
 }
 
+// Record delete (uses the modal)
+const deleteModal = document.querySelector('#delete-modal');
+const deleteModalDesc = document.querySelector('#delete-modal-desc');
+const boardTitle = document.querySelector('#board-title');
+const boardMessage = document.querySelector('#board-message');
+let deleteIndex = -1;
+
+function handleDeleteClick(event) {
+  const button = event.currentTarget;
+  let records = [];
+  try {
+    records = loadRecords();
+  } catch (error) {
+    records = [];
+  }
+
+  const record = records[Number(button.dataset.index)];
+  if (!record) {
+    return;
+  }
+
+  deleteIndex = Number(button.dataset.index);
+  deleteModalDesc.textContent =
+    record.nickname + '님의 ' + record.date + ' ' + record.run +
+    ' 기록을 삭제해요. 삭제한 기록은 되돌릴 수 없어요.';
+  boardMessage.textContent = '';
+  openModal(deleteModal, button, boardTitle);
+}
+
+function confirmDelete() {
+  try {
+    const records = loadRecords();
+    const removed = records.splice(deleteIndex, 1)[0];
+    localStorage.setItem(RECORD_STORAGE_KEY, JSON.stringify(records));
+    boardMessage.textContent = removed.nickname + '님의 ' + removed.date + ' 기록을 삭제했어요.';
+    boardMessage.className = 'board-message';
+  } catch (error) {
+    boardMessage.textContent = '기록을 삭제하지 못했어요. 잠시 후 다시 시도해주세요.';
+    boardMessage.className = 'board-message error';
+  }
+
+  deleteIndex = -1;
+  renderRecords();
+  closeModal(deleteModal);
+}
+
+document.querySelector('#delete-confirm-btn').addEventListener('click', confirmDelete);
+
 function setRecordFilter(run) {
   currentFilter = run;
+  boardMessage.textContent = '';
   for (let i = 0; i < filterButtons.length; i++) {
     const pressed = filterButtons[i].dataset.run === run;
     filterButtons[i].setAttribute('aria-pressed', String(pressed));
