@@ -172,6 +172,7 @@
           <li>확인</li>
           <li>완료</li>
         </ol>
+        <p id="draft-notice" class="draft-notice" role="status"></p>
 
         <form id="join-form" novalidate>
           <div class="step active">
@@ -185,6 +186,7 @@
               <button type="button" class="btn-link" data-modal-open="rules-modal">크루 규칙 보기</button>를
               눌러 함께 달릴 때 지킬 약속을 확인해주세요.
             </p>
+            <p id="last-application" class="help"></p>
             <div class="step-buttons">
               <button type="button" id="start-btn">신청 시작하기</button>
             </div>
@@ -296,6 +298,7 @@
               <li>내 페이스: <strong id="confirm-my-pace"></strong></li>
             </ul>
             <p>내용을 고치려면 이전 단계 버튼을 눌러주세요.</p>
+            <p id="submit-message" class="message" aria-live="polite"></p>
             <div class="step-buttons">
               <button type="button" class="btn-sub" id="confirm-prev-btn">
                 이전 단계
@@ -313,6 +316,9 @@
             </div>
           </div>
         </form>
+        <div id="join-tools" class="join-tools" hidden>
+          <button type="button" class="btn-sub btn-small" id="join-reset-btn">처음부터 다시 작성</button>
+        </div>
       </section>
 
       <section id="record">
@@ -546,6 +552,19 @@
         <div class="modal-actions">
           <button type="button" class="btn-sub" data-modal-close>취소</button>
           <button type="button" class="btn-danger" id="delete-confirm-btn">삭제하기</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal" id="reset-modal" aria-labelledby="reset-modal-title" aria-describedby="reset-modal-desc">
+      <div class="modal-box">
+        <h2 id="reset-modal-title" class="modal-title">작성한 내용을 지울까요?</h2>
+        <p id="reset-modal-desc">
+          입력한 이름과 선택한 내용이 모두 지워지고 시작 화면으로 돌아가요.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-sub" data-modal-close>계속 작성하기</button>
+          <button type="button" class="btn-danger" id="reset-confirm-btn">지우고 다시 시작</button>
         </div>
       </div>
     </dialog>

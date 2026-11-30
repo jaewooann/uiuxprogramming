@@ -334,6 +334,25 @@ select {
   padding-left: 20px;
 }
 
+.draft-notice {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  color: #4b3f9e;
+  background-color: #eeeaff;
+  border-left: 4px solid #4b3f9e;
+  border-radius: 6px;
+}
+
+.draft-notice:empty,
+#last-application:empty {
+  display: none;
+}
+
+.join-tools {
+  margin-top: 12px;
+  text-align: right;
+}
+
 /* Pace check */
 .btn-link {
   padding: 0;

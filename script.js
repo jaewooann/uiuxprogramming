@@ -104,7 +104,7 @@ function closeModal(modal) {
 }
 
 function handleModalClose() {
-  if (modalTrigger && document.body.contains(modalTrigger)) {
+  if (modalTrigger && modalTrigger.getClientRects().length > 0) {
     modalTrigger.focus();
   } else if (modalFallbackFocus) {
     modalFallbackFocus.focus();
@@ -230,10 +230,19 @@ const paceRadios = document.querySelectorAll('input[name="pace"]');
 const nameMessage = document.querySelector('#name-message');
 const choiceMessage = document.querySelector('#choice-message');
 const doneMessage = document.querySelector('#done-message');
+const submitMessage = document.querySelector('#submit-message');
+const draftNotice = document.querySelector('#draft-notice');
+const lastApplication = document.querySelector('#last-application');
+const joinTools = document.querySelector('#join-tools');
+const joinResetButton = document.querySelector('#join-reset-btn');
+const resetModal = document.querySelector('#reset-modal');
+
+const DRAFT_STORAGE_KEY = 'dongnerunJoinDraft';
+const APPLICATION_STORAGE_KEY = 'dongnerunApplications';
 
 let currentStep = 0;
 
-function goToStep(index) {
+function showStep(index) {
   steps[currentStep].classList.remove('active');
   stepItems[currentStep].classList.remove('current');
   stepItems[currentStep].removeAttribute('aria-current');
@@ -241,6 +250,12 @@ function goToStep(index) {
   stepItems[index].classList.add('current');
   stepItems[index].setAttribute('aria-current', 'step');
   currentStep = index;
+}
+
+function goToStep(index) {
+  showStep(index);
+  draftNotice.textContent = '';
+  clearMessage(submitMessage);
   steps[index].querySelector('h3').focus();
 }
 
@@ -529,6 +544,17 @@ function handleSubmit(event) {
     return;
   }
 
+  if (!saveApplication()) {
+    showMessage(
+      submitMessage,
+      '신청을 저장하지 못했어요. 작성한 내용은 그대로 있으니 신청하기를 다시 눌러주세요.',
+      'error',
+    );
+    return;
+  }
+
+  clearDraft();
+  showLastApplication();
   doneMessage.textContent =
     nameInput.value.trim() +
     '님, ' +
@@ -552,6 +578,173 @@ function handleRestart() {
   clearMessage(paceResult);
   myPace = '';
   goToStep(0);
+  saveDraft();
+}
+
+// Saved applications (browser localStorage)
+function loadApplications() {
+  const saved = localStorage.getItem(APPLICATION_STORAGE_KEY);
+  if (saved === null) {
+    return [];
+  }
+  return JSON.parse(saved);
+}
+
+function saveApplication() {
+  try {
+    const applications = loadApplications();
+    applications.unshift({
+      name: nameInput.value.trim(),
+      day: daySelect.value,
+      pace: getPace(),
+      myPace: myPace,
+    });
+    localStorage.setItem(APPLICATION_STORAGE_KEY, JSON.stringify(applications));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function showLastApplication() {
+  let applications = [];
+  try {
+    applications = loadApplications();
+  } catch (error) {
+    applications = [];
+  }
+
+  if (applications.length > 0) {
+    lastApplication.textContent =
+      '최근 신청: ' + applications[0].day + ' · ' + applications[0].pace;
+  }
+}
+
+// Join draft (kept in this tab with sessionStorage)
+function getMessage(target) {
+  return {
+    text: target.lastChild ? target.lastChild.textContent : '',
+    type: target.className.replace('message', '').trim(),
+  };
+}
+
+function restoreMessage(target, message) {
+  if (message && message.text) {
+    showMessage(target, message.text, message.type);
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch (error) {
+    return;
+  }
+}
+
+function saveDraft() {
+  const draft = {
+    step: currentStep,
+    name: nameInput.value,
+    day: daySelect.value,
+    pace: getPace(),
+    distance: distanceInput.value,
+    time: timeInput.value,
+    myPace: myPace,
+    paceOpen: paceCheck.classList.contains('open'),
+    hasRecommend: recommendedGroup !== '',
+    nameInvalid: nameInput.classList.contains('input-error'),
+    dayInvalid: daySelect.classList.contains('input-error'),
+    nameMessage: getMessage(nameMessage),
+    choiceMessage: getMessage(choiceMessage),
+    paceMessage: getMessage(paceResult),
+  };
+  const isEmpty =
+    draft.step === 0 &&
+    draft.name === '' &&
+    draft.day === '' &&
+    draft.pace === '' &&
+    draft.distance === '' &&
+    draft.time === '';
+
+  joinTools.hidden = isEmpty || currentStep === 4;
+  if (joinTools.hidden) {
+    clearDraft();
+    return;
+  }
+
+  try {
+    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+  } catch (error) {
+    return;
+  }
+}
+
+function loadDraft() {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY));
+  } catch (error) {
+    clearDraft();
+    return null;
+  }
+}
+
+function getRestoredStep(step) {
+  let lastStep = 3;
+  if (nameInput.value.trim().length < 2) {
+    lastStep = 1;
+  } else if (daySelect.value === '' || getPace() === '') {
+    lastStep = 2;
+  }
+
+  if (![0, 1, 2, 3].includes(step)) {
+    return 0;
+  }
+  return Math.min(step, lastStep);
+}
+
+function restoreDraft() {
+  const draft = loadDraft();
+  if (draft === null || typeof draft !== 'object') {
+    return;
+  }
+
+  nameInput.value = draft.name || '';
+  daySelect.value = draft.day || '';
+  distanceInput.value = draft.distance || '';
+  timeInput.value = draft.time || '';
+  myPace = draft.myPace || '';
+  for (let i = 0; i < paceRadios.length; i++) {
+    paceRadios[i].checked = paceRadios[i].value === draft.pace;
+  }
+
+  setInvalid(nameInput, draft.nameInvalid === true);
+  setInvalid(daySelect, draft.dayInvalid === true);
+  restoreMessage(nameMessage, draft.nameMessage);
+  restoreMessage(choiceMessage, draft.choiceMessage);
+  restoreMessage(paceResult, draft.paceMessage);
+  if (draft.hasRecommend) {
+    calculatePace();
+  }
+  if (draft.paceOpen) {
+    paceCheck.classList.add('open');
+    paceOpenButton.classList.add('hidden');
+  }
+
+  const step = getRestoredStep(draft.step);
+  if (step === 3) {
+    fillConfirm();
+  }
+  showStep(step);
+  saveDraft();
+  draftNotice.textContent =
+    "작성하던 신청을 불러왔어요. '" + stepItems[step].textContent + "' 단계부터 이어서 할 수 있어요.";
+}
+
+function confirmReset() {
+  handleRestart();
+  draftNotice.textContent = '작성하던 내용을 모두 지웠어요. 처음부터 다시 신청할 수 있어요.';
+  closeModal(resetModal);
 }
 
 document.querySelector('#start-btn').addEventListener('click', function () {
@@ -583,6 +776,19 @@ document.querySelector('#pace-cancel-btn').addEventListener('click', cancelPaceC
 paceApplyButton.addEventListener('click', applyPace);
 distanceInput.addEventListener('input', handlePaceInput);
 timeInput.addEventListener('input', handlePaceInput);
+
+joinResetButton.addEventListener('click', function () {
+  openModal(resetModal, joinResetButton, steps[0].querySelector('h3'));
+});
+document.querySelector('#reset-confirm-btn').addEventListener('click', confirmReset);
+
+form.addEventListener('input', saveDraft);
+form.addEventListener('change', saveDraft);
+form.addEventListener('click', saveDraft);
+form.addEventListener('submit', saveDraft);
+
+showLastApplication();
+restoreDraft();
 
 // Record form (week 9)
 const recordForm = document.querySelector('#record-form');
