@@ -305,11 +305,13 @@ function getPace() {
 // Step 2: name
 function handleNameInput() {
   const name = nameInput.value.trim();
+  // Show an error only after the next button was blocked
+  const type = nameInput.classList.contains('input-error') ? 'error' : 'info';
 
   if (name === '') {
-    showMessage(nameMessage, '이름을 입력해주세요.', 'error');
+    showMessage(nameMessage, '이름을 입력해주세요.', type);
   } else if (name.length < 2) {
-    showMessage(nameMessage, '이름은 2글자 이상 입력해주세요.', 'error');
+    showMessage(nameMessage, '이름은 2글자 이상 입력해주세요.', type);
   } else {
     showMessage(nameMessage, name + '님, 반가워요! 다음 단계 버튼을 눌러주세요.', 'info');
     setInvalid(nameInput, false);

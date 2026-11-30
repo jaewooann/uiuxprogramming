@@ -353,6 +353,10 @@ select {
   text-align: right;
 }
 
+.join-tools .help {
+  margin-bottom: 8px;
+}
+
 /* Pace check */
 .btn-link {
   padding: 0;
