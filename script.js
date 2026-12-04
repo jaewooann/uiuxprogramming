@@ -336,11 +336,15 @@ function handleNameNext() {
 }
 
 // Step 3: day and pace
+function getDayText() {
+  return daySelect.options[daySelect.selectedIndex].textContent;
+}
+
 function handleDayChange() {
   if (daySelect.value === '') {
     showMessage(choiceMessage, '참가 요일을 선택해주세요.', 'error');
   } else {
-    showMessage(choiceMessage, daySelect.value + ' 러닝을 선택했어요.', 'success');
+    showMessage(choiceMessage, getDayText() + ' 러닝을 선택했어요.', 'success');
     setInvalid(daySelect, false);
   }
 }
@@ -517,7 +521,7 @@ function cancelPaceCheck() {
 // Step 4: confirm
 function fillConfirm() {
   document.querySelector('#confirm-name').textContent = nameInput.value.trim();
-  document.querySelector('#confirm-day').textContent = daySelect.value;
+  document.querySelector('#confirm-day').textContent = getDayText();
   document.querySelector('#confirm-pace').textContent = getPace();
 
   if (myPace === '') {
@@ -560,7 +564,7 @@ function handleSubmit(event) {
   doneMessage.textContent =
     nameInput.value.trim() +
     '님, ' +
-    daySelect.value +
+    getDayText() +
     ' ' +
     getPace() +
     ' 러닝 신청이 완료됐어요!';

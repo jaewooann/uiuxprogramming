@@ -282,8 +282,24 @@ button:hover {
   font-weight: bold;
 }
 
-.field .radio {
+.field .radio,
+.field .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
   font-weight: normal;
+  cursor: pointer;
+}
+
+.radio input,
+.checkbox input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #4b3f9e;
 }
 
 fieldset.field {
@@ -483,10 +499,6 @@ button:disabled:hover {
 .record-form .field label,
 .record-form .field legend {
   margin-bottom: 2px;
-}
-
-.field .checkbox {
-  font-weight: normal;
 }
 
 .help {
@@ -979,10 +991,6 @@ footer {
 
   .step {
     padding: 18px;
-  }
-
-  .step-list li {
-    font-size: 13px;
   }
 
   .record-form {
