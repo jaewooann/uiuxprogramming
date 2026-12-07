@@ -38,6 +38,7 @@
       <div class="hero" id="top">
         <h1>동네런 러닝 크루</h1>
         <p>혼자 달리기 힘들 때, 우리 동네 사람들과 함께 달려요.</p>
+        <p>일주일에 세 번 열리는 정기 러닝에 참가 신청하고, 달린 기록을 나눌 수 있어요.</p>
         <div class="btn-wrap">
           <a href="#join" class="btn">참가 신청하기</a>
         </div>
@@ -189,7 +190,6 @@
               <button type="button" class="btn-link" data-modal-open="rules-modal">크루 규칙 보기</button>를
               눌러 함께 달릴 때 지킬 약속을 확인해주세요.
             </p>
-            <p id="last-application" class="help"></p>
             <div class="step-buttons">
               <button type="button" id="start-btn">신청 시작하기</button>
             </div>
@@ -313,15 +313,24 @@
           <div class="step">
             <h3 tabindex="-1">신청 완료!</h3>
             <p id="done-message" class="message success" aria-live="polite"></p>
-            <p>당일 10분 전까지 한강공원 입구로 와주세요.</p>
-            <div class="step-buttons">
-              <button type="button" id="restart-btn">다시 신청하기</button>
+            <p>
+              당일 10분 전까지 한강공원 입구로 와주세요.
+              신청한 러닝은 아래 내 신청 내역에서 다시 볼 수 있어요.
+            </p>
+            <div class="step-buttons done-actions">
+              <a href="#info" class="btn btn-sub">코스·준비물 보기</a>
+              <button type="button" id="restart-btn">다른 요일도 신청하기</button>
             </div>
           </div>
         </form>
         <div id="join-tools" class="join-tools" hidden>
           <p class="help">작성 중인 내용은 이 탭에서 새로고침해도 그대로 있어요.</p>
           <button type="button" class="btn-sub btn-small" id="join-reset-btn">처음부터 다시 작성</button>
+        </div>
+        <div class="my-apply" id="my-apply" hidden>
+          <h3>내 신청 내역</h3>
+          <p class="help">이 브라우저에 저장된 신청이에요. 최근에 신청한 순서로 보여드려요.</p>
+          <ul class="my-apply-list" id="my-apply-list"></ul>
         </div>
       </section>
 

@@ -88,6 +88,11 @@ body {
 .hero p {
   margin: 0;
   color: #666;
+  word-break: keep-all;
+}
+
+.hero p + p {
+  margin-top: 6px;
 }
 
 /* Main */
@@ -199,7 +204,8 @@ button:hover {
 }
 
 .btn-small {
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 6px 14px;
   font-size: 14px;
 }
 
@@ -336,6 +342,15 @@ select {
   margin-top: 20px;
 }
 
+.done-actions {
+  flex-wrap: wrap;
+}
+
+.done-actions .btn,
+.done-actions button {
+  white-space: nowrap;
+}
+
 .btn-sub {
   color: #4b3f9e;
   background-color: #fff;
@@ -359,9 +374,34 @@ select {
   border-radius: 6px;
 }
 
-.draft-notice:empty,
-#last-application:empty {
+.draft-notice:empty {
   display: none;
+}
+
+.my-apply {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ddd;
+}
+
+.my-apply h3 {
+  margin: 0 0 6px;
+}
+
+.my-apply-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-apply-list li {
+  padding: 12px 16px;
+  background-color: #f7f6fb;
+  border-radius: 6px;
+}
+
+.my-apply-list li + li {
+  margin-top: 8px;
 }
 
 .join-tools {

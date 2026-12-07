@@ -232,7 +232,8 @@ const choiceMessage = document.querySelector('#choice-message');
 const doneMessage = document.querySelector('#done-message');
 const submitMessage = document.querySelector('#submit-message');
 const draftNotice = document.querySelector('#draft-notice');
-const lastApplication = document.querySelector('#last-application');
+const myApply = document.querySelector('#my-apply');
+const myApplyList = document.querySelector('#my-apply-list');
 const joinTools = document.querySelector('#join-tools');
 const joinResetButton = document.querySelector('#join-reset-btn');
 const resetModal = document.querySelector('#reset-modal');
@@ -560,7 +561,7 @@ function handleSubmit(event) {
   }
 
   clearDraft();
-  showLastApplication();
+  renderApplications();
   doneMessage.textContent =
     nameInput.value.trim() +
     '님, ' +
@@ -612,18 +613,38 @@ function saveApplication() {
   }
 }
 
-function showLastApplication() {
+function getDayLabel(value) {
+  for (let i = 0; i < daySelect.options.length; i++) {
+    if (daySelect.options[i].value === value) {
+      return daySelect.options[i].textContent;
+    }
+  }
+  return value;
+}
+
+function renderApplications() {
   let applications = [];
   try {
     applications = loadApplications();
   } catch (error) {
     applications = [];
   }
-
-  if (applications.length > 0) {
-    lastApplication.textContent =
-      '최근 신청: ' + applications[0].day + ' · ' + applications[0].pace;
+  if (!Array.isArray(applications)) {
+    applications = [];
   }
+
+  myApplyList.textContent = '';
+  for (let i = 0; i < applications.length; i++) {
+    const item = document.createElement('li');
+    const day = document.createElement('strong');
+    day.textContent = getDayLabel(applications[i].day);
+    item.appendChild(day);
+    item.appendChild(
+      document.createTextNode(' · ' + applications[i].pace + ' · ' + applications[i].name + '님'),
+    );
+    myApplyList.appendChild(item);
+  }
+  myApply.hidden = applications.length === 0;
 }
 
 // Join draft (kept in this tab with sessionStorage)
@@ -793,7 +814,7 @@ form.addEventListener('change', saveDraft);
 form.addEventListener('click', saveDraft);
 form.addEventListener('submit', saveDraft);
 
-showLastApplication();
+renderApplications();
 restoreDraft();
 
 // Record form (week 9)
